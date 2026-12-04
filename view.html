@@ -55,7 +55,8 @@
   }
 
   const A = LH.APP;
-  const inject =
+  // Interaktive App (?app=1): ohne Editor anzeigen – der Editor würde die gerenderte Ansicht speichern.
+  const inject = q.get('app') === '1' ? '' :
     '<script data-lr-ui>window.LH_DOC=' + JSON.stringify({ file, sha, fromDraft }).replace(/</g, '\\u003c') + ';<\/script>' +
     '<link data-lr-ui rel="stylesheet" href="' + A + 'assets/editor.css?v=11">' +
     '<script data-lr-ui src="' + A + 'assets/gh.js?v=6"><\/script>' +

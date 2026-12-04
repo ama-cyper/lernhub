@@ -42,18 +42,26 @@ function pickText(html, re) {
     .replace(/&(?:nbsp|shy|ndash|mdash|lt|gt|quot|#39|amp);/g, x => ENTITIES[x])
     .replace(/\s+/g, ' ').trim();
 }
+/* Interaktive Apps (Spiele, die ihre Seite per JavaScript aufbauen) dürfen
+   nicht durch den Editor laufen: Er würde die gerade gerenderte Ansicht als
+   Datei speichern. Erkennung: <meta name="lh-app"> oder ein leerer
+   #view-Container, in den das Skript die Seite zeichnet. */
+const isApp = html => /<meta[^>]+name=["']lh-app["']/i.test(html) || /<div id="view">\s*<\/div>/i.test(html);
+const urlFor = (file, app) => 'view.html?f=' + encodeURIComponent(file) + (app ? '&app=1' : '');
+const noTpl = t => /\$\{/.test(t) ? '' : t;   // Platzhalter aus JS-Vorlagen nicht als Text zeigen
 function parseMeta(file, html) {
   let title = pickText(html, /<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (!title) title = pickText(html, /<title[^>]*>([\s\S]*?)<\/title>/i).split('·')[0].trim();
+  const app = isApp(html);
   return {
-    file, url: 'view.html?f=' + encodeURIComponent(file), title,
-    eyebrow: pickText(html, /<div class="eyebrow"[^>]*>([\s\S]*?)<\/div>/i),
+    file, app, url: urlFor(file, app), title: noTpl(title),
+    eyebrow: noTpl(pickText(html, /<div class="eyebrow"[^>]*>([\s\S]*?)<\/div>/i)),
     lead: pickText(html, /<p class="lead"[^>]*>([\s\S]*?)<\/p>/i),
     chapters: (html.match(/class="ch-nr"/g) || []).length
   };
 }
-function metaCacheGet() { try { return JSON.parse(localStorage.getItem('lh_meta')) || {}; } catch (e) { return {}; } }
-function metaCacheSet(c) { try { localStorage.setItem('lh_meta', JSON.stringify(c)); } catch (e) {} }
+function metaCacheGet() { try { return JSON.parse(localStorage.getItem('lh_meta2')) || {}; } catch (e) { return {}; } }
+function metaCacheSet(c) { try { localStorage.setItem('lh_meta2', JSON.stringify(c)); } catch (e) {} }
 
 function defaultData() { return { version: 1, folders: [], order: {} }; }
 function normalizeData(data, files) {
@@ -113,7 +121,7 @@ async function load() {
   metaCacheSet(fresh);
 
   const data = normalizeData(json.data, files);
-  metaByFile = new Map(files.map(f => [f, { ...fresh[f], url: 'view.html?f=' + encodeURIComponent(f) }]));
+  metaByFile = new Map(files.map(f => [f, { ...fresh[f], url: urlFor(f, fresh[f] && fresh[f].app) }]));
   state.folders = data.folders.map(f => ({ ...f }));
   state.order = data.order;
   lastLoad = Date.now();
@@ -198,13 +206,13 @@ function cardEl(m) {
   card.dataset.search = ((m.title || '') + ' ' + (m.eyebrow || '') + ' ' + (m.lead || '') + ' ' + m.file).toLowerCase();
   card.innerHTML = `
     <div class="drag-handle" title="Ziehen zum Sortieren">⠿</div>
-    <div class="eyebrow"><span title="${esc(m.eyebrow)}">${esc(m.eyebrow) || 'Lern-Report'}</span></div>
+    <div class="eyebrow"><span title="${esc(m.eyebrow)}">${esc(m.eyebrow) || (m.app ? 'Interaktiv' : 'Lern-Report')}</span></div>
     <h3>${esc(m.title) || esc(m.file)}</h3>
     <p class="lead">${esc(m.lead)}</p>
     <p class="meta">${m.chapters ? `<span class="chip">${m.chapters} Kapitel</span>` : ''}<span class="fname">${esc(m.file)}</span></p>
     <div class="row">
       <a class="btn primary" href="${esc(m.url)}" draggable="false">Öffnen</a>
-      <a class="btn quiet" href="${esc(m.url)}&amp;edit=1" draggable="false">Bearbeiten</a>
+      ${m.app ? '' : `<a class="btn quiet" href="${esc(m.url)}&amp;edit=1" draggable="false">Bearbeiten</a>`}
       <span class="card-tools">
         <button class="icon-btn" data-act="move" title="In Ordner verschieben">📁</button>
         <button class="icon-btn danger" data-act="del" title="Aus dem Hub löschen">✕</button>
