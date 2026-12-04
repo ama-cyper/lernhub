@@ -558,9 +558,9 @@ const CL={
 const VIS={
 /* ---- Gehirn sagittal mit Läsionen ---- */
 lesions(mode){return`<div class="vhtml"><h4>MS-Läsionen – typische Lokalisationen im MRT</h4>
- <img src="ms-laesionen.webp" alt="Typische MS-Läsionslokalisationen im MRT: periventrikulär (Dawson-Finger), axial, juxtakortikal/kortikal, infratentoriell, spinal und N. opticus" loading="lazy" style="display:block;width:100%;border-radius:12px;cursor:zoom-in" onclick="zoomImg(this.src)"/>
- <div class="gcard"><b>Typische Lokalisationen</b> der MS-Läsionen (räumliche Dissemination, McDonald): <b>periventrikulär</b> (Dawson-Finger), <b>juxtakortikal/kortikal</b>, <b>infratentoriell</b> (Hirnstamm/Kleinhirn) und <b>spinal</b> – dazu der <b>N. opticus</b>. T2/FLAIR-Herde sind hyperintens (hell). <span class="tiny muted">(Bild antippen = vergrößern.)</span></div>
- <div class="xs" style="color:#8a8fae;margin-top:4px">Bildquellen: Radiopaedia.org (CC BY-NC-SA 3.0) &amp; Favaretto et al. 2015 via Wikimedia Commons (CC BY 4.0) · zusammengestellt und beschriftet.</div></div>`},
+ ${VIS.lesionsSchema(mode)}
+ <div class="gcard"><b>Typische Lokalisationen</b> der MS-Läsionen (räumliche Dissemination, McDonald): <b>periventrikulär</b> (Dawson-Finger), <b>juxtakortikal/kortikal</b>, <b>infratentoriell</b> (Hirnstamm/Kleinhirn) und <b>spinal</b> – dazu der <b>N. opticus</b>. T2/FLAIR-Herde sind hyperintens (hell). <span class="tiny muted">(Herde im Bild antippen = Erklärung.)</span></div>
+ <div class="xs" style="color:#8a8fae;margin-top:4px">Schematische Zeichnung (sagittal) · keine echte MRT-Aufnahme.</div></div>`},
 lesionsSchema(mode){
  let b=`<path d="M110,238 C92,128 210,46 352,48 C498,50 590,140 566,240 C556,282 520,292 488,286 L312,300 C228,304 128,292 110,238Z" fill="#f4e8ee" stroke="#b9879a" stroke-width="3"/>`;
  [[150,170,60],[200,110,40],[290,82,10],[380,80,-20],[470,110,-40],[525,170,-70],[250,230,80],[350,250,90]].forEach(([x,y,r])=>{b+=`<path d="M${x-22},${y} q11,-12 22,0 t22,0" stroke="#dbbccb" stroke-width="2" fill="none" transform="rotate(${r} ${x} ${y})"/>`});
